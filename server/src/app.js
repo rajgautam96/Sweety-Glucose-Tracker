@@ -21,6 +21,5 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", require("./routes/auth"));
-app.use("/api", require("./routes/private"));
 app.use(require("./utils/errors").handle);
 module.exports = app;
