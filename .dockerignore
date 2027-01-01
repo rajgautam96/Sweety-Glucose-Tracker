@@ -10,3 +10,5 @@
 !server/src/
 !server/src/**
 **/.env*
+!server/scripts/
+!server/scripts/seed.js

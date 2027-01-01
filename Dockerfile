@@ -11,6 +11,7 @@ ENV NODE_ENV=production
 COPY server/package*.json ./
 RUN npm ci --omit=dev
 COPY server/src ./src
+COPY server/scripts/seed.js ./scripts/seed.js
 COPY --from=ui /app/client/dist /app/client/dist
 USER node
 EXPOSE 5000
