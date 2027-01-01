@@ -2,6 +2,20 @@
 
 A personal glucose log built with React, Express and PostgreSQL. Each account can record one whole-number reading per time slot per date in mg/dL. The four slots are morning fasting, after breakfast, after lunch and after dinner. The app uses UTC for the current date. Signing out or refreshing clears the in-memory session.
 
+## Run the full stack with Docker Compose
+
+Start Docker Desktop with Linux containers. From the repository root, create local secrets once if the root .env does not exist. Keep that file for subsequent starts. The database initializes its password on first startup.
+
+```powershell
+node -e "const key=()=>require('crypto').randomBytes(48).toString('hex');require('fs').writeFileSync('.env','DB_PASSWORD='+key()+'\nJWT_SECRET='+key()+'\n',{flag:'wx'})"
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Open http://127.0.0.1:5000/register on first use. Set APP_PORT in the root .env to change the host port. Compose uses a private PostgreSQL service with its own persistent volume and initializes database/schema.sql on first use. Existing accounts from a host PostgreSQL installation stay in that installation. The server/.env file is only used when running Node directly.
+
+Use `docker compose stop` to pause and `docker compose up -d --wait` to resume. Removing the volume deletes all Docker database records. Back up the database and secrets before changing machines.
+
 ## Run locally
 
 Use Node.js 24, npm and PostgreSQL. Run these commands from the repository root. Skip database creation if the database exists.
