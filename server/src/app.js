@@ -22,5 +22,11 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api", require("./routes/private"));
+const path = require("node:path");
+const dist = path.resolve(__dirname, "../../client/dist");
+app.use(express.static(dist));
+app.get(["/", "/login", "/register", "/reports", "/readings"], (req, res) =>
+  res.sendFile(path.join(dist, "index.html")),
+);
 app.use(require("./utils/errors").handle);
 module.exports = app;
