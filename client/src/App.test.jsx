@@ -12,14 +12,12 @@ test("sign in, log a reading, check history and reports, then sign out", async (
     .spyOn(api, "post")
     .mockResolvedValueOnce({ token: "test", user: { name: "Sam" } })
     .mockImplementation(async (_, body) => rows.push({ ...body, id: 1 }));
-  const get = vi
-    .spyOn(api, "get")
-    .mockImplementation(async () => ({
-      start: date,
-      end: date,
-      count: rows.length,
-      rows: [...rows],
-    }));
+  const get = vi.spyOn(api, "get").mockImplementation(async () => ({
+    start: date,
+    end: date,
+    count: rows.length,
+    rows: [...rows],
+  }));
   try {
     render(
       <MemoryRouter>
@@ -36,17 +34,17 @@ test("sign in, log a reading, check history and reports, then sign out", async (
     await click("+ Add reading");
     change("Glucose (mg/dL)", "105");
     await click("Save reading");
-    await screen.findByText("105");
+    await screen.findByRole("cell", { name: "105" });
     expect(post).toHaveBeenLastCalledWith("/readings", {
       date,
       value: 105,
       slot: "MORNING_FASTING",
     });
     await click("Glucose readings");
-    await screen.findByText("105");
+    await screen.findByRole("cell", { name: "105" });
     expect(get).toHaveBeenLastCalledWith("/readings?page=1");
     await click("Reports");
-    await screen.findByText("105");
+    await screen.findByRole("cell", { name: "105" });
     expect(get).toHaveBeenLastCalledWith("/reports/mtd?date=" + date);
     fireEvent.click(screen.getByLabelText("Log out"));
     await screen.findByText("Sign in");

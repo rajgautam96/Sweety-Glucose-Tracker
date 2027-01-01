@@ -32,3 +32,13 @@ exports.list = [
   validate,
 ];
 exports.report = [date(query("date")), validate];
+exports.range = [
+  date(query("start")),
+  date(query("date"))
+    .custom((end, { req }) => {
+      const days = (Date.parse(end) - Date.parse(req.query.start)) / 86400000;
+      return days >= 0 && days <= 365;
+    })
+    .withMessage("Choose a range of 1 to 366 days."),
+  validate,
+];
