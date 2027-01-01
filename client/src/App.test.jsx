@@ -32,6 +32,16 @@ test("sign in, log a reading, check history and reports, then sign out", async (
     change("Password", "example123");
     await click("Sign in");
     await click("+ Add reading");
+    await click("Save reading");
+    expect(screen.getByRole("alert").textContent).toMatch(
+      /enter a glucose value/i,
+    );
+    for (const value of ["39", "600.1", "99.5"]) {
+      change("Glucose (mg/dL)", value);
+      await click("Save reading");
+      expect(screen.getByRole("alert").textContent).toMatch(/whole number/);
+    }
+    expect(post).toHaveBeenCalledTimes(1);
     change("Glucose (mg/dL)", "105");
     await click("Save reading");
     await screen.findByRole("cell", { name: "105" });

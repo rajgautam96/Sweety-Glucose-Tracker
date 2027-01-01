@@ -1,7 +1,6 @@
 const readings = require("../repositories/readings");
-module.exports = async (user, date, period, from) => {
+module.exports = async (user, date, period) => {
   let start = period === "daily" ? date : date.slice(0, 8) + "01";
-  if (period === "range") start = from;
   let end = date;
   if (period === "monthly") {
     const previous = new Date(start + "T00:00:00Z");

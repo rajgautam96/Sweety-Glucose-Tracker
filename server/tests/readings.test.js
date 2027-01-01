@@ -50,3 +50,39 @@ test("concurrent duplicates, ownership, edits and deletion", async () => {
     (await api.get(url + "?date=" + entry.date).set(owner)).body.total,
   ).toBe(1);
 });
+test("a full day permits edits but refuses a fifth entry", async () => {
+  const headers = await signup();
+  const date = "2025-01-01";
+  let id;
+  for (const slot of [
+    "MORNING_FASTING",
+    "AFTER_BREAKFAST",
+    "AFTER_LUNCH",
+    "AFTER_DINNER",
+  ]) {
+    const { body } = await api
+      .post(url)
+      .set(headers)
+      .send({ date, slot, value: 100 })
+      .expect(201);
+    id = body.id;
+  }
+  const input = { date, slot: "AFTER_DINNER", value: 115 };
+  const fifth = await api.post(url).set(headers).send(input).expect(409);
+  expect(fifth.body.message).toMatch(/4 readings/);
+  await api
+    .put(url + "/" + id)
+    .set(headers)
+    .send(input)
+    .expect(200);
+  const { body } = await api
+    .get(url + "?page=2&limit=2")
+    .set(headers)
+    .expect(200);
+  expect(body.rows).toHaveLength(2);
+  expect(body.pages).toBe(2);
+  await api
+    .get(url + "?limit=0")
+    .set(headers)
+    .expect(422);
+});

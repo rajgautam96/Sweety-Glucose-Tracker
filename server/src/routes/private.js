@@ -13,9 +13,6 @@ router
   .get(controller.get)
   .put(rules.reading, controller.update)
   .delete(controller.remove);
-router.get("/reports/range", rules.range, async (req, res) =>
-  res.json(await report(req.user.id, req.query.date, "range", req.query.start)),
-);
 for (const period of ["daily", "mtd", "monthly"])
   router.get("/reports/" + period, rules.report, async (req, res) =>
     res.json(await report(req.user.id, req.query.date, period)),

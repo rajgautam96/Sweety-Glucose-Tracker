@@ -195,36 +195,6 @@ h2 {
   font-size: 1.12rem;
   font-weight: 700;
 }
-.bars {
-  max-height: 320px;
-  overflow: auto;
-  margin: 18px 0;
-}
-.bar {
-  display: grid;
-  grid-template-columns: minmax(100px, 145px) 1fr 52px;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.bar div,
-.bar i {
-  display: block;
-  background: #eff5f6;
-  height: 14px;
-  border-radius: 5px;
-}
-.bar i {
-  background: linear-gradient(90deg, #117870, #3bbda2);
-}
-.slot {
-  padding: 14px;
-  background: #eff8f6;
-  border-radius: 10px;
-  margin-top: 10px;
-}
 .workspace > section.grid .card:first-child {
   background: #105951;
   color: white;
@@ -233,41 +203,10 @@ h2 {
   border-top: 3px solid #4cbaab;
 }
 @media (max-width: 500px) {
-  .bar {
-    grid-template-columns: 100px 1fr 44px;
-  }
   .profile span {
     display: none;
   }
   .workspace .card {
     font-size: 14px;
-  }
-}
-@media print {
-  aside,
-  .tools,
-  .workspace > div,
-  header button {
-    display: none;
-  }
-  .workspace {
-    display: block;
-    margin: 0;
-    padding: 0;
-  }
-  .card,
-  .bars {
-    max-height: none;
-    overflow: visible;
-    box-shadow: none;
-  }
-  .bar,
-  tr,
-  .slot {
-    break-inside: avoid;
-  }
-  body {
-    background: white;
-    print-color-adjust: exact;
   }
 }

@@ -21,24 +21,22 @@ exports.reading = [
     .custom((v) => slots.includes(v))
     .withMessage("Choose a time slot."),
   body("value")
+    .notEmpty()
+    .withMessage("Please enter a glucose value.")
+    .bail()
     .custom((v) => Number.isInteger(v) && v >= 40 && v <= 600)
-    .withMessage("Enter a whole number from 40 to 600."),
+    .withMessage("Enter a whole number between 40 and 600 mg/dL."),
   validate,
 ];
 exports.id = [param("id").isInt({ min: 1, max: 2147483647 }), validate];
 exports.list = [
   date(query("date").optional()),
+  query("limit")
+    .optional()
+    .isString()
+    .isInt({ min: 1, max: 100 })
+    .withMessage("Limit must be between 1 and 100."),
   query("page").optional().isString().isInt({ min: 1, max: 100000000 }),
   validate,
 ];
 exports.report = [date(query("date")), validate];
-exports.range = [
-  date(query("start")),
-  date(query("date"))
-    .custom((end, { req }) => {
-      const days = (Date.parse(end) - Date.parse(req.query.start)) / 86400000;
-      return days >= 0 && days <= 365;
-    })
-    .withMessage("Choose a range of 1 to 366 days."),
-  validate,
-];

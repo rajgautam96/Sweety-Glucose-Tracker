@@ -19,8 +19,8 @@ exports.remove = (user, id) =>
     user,
     id,
   ]);
-exports.list = async (user, { date, page = 1 }) => {
-  const limit = 8;
+exports.list = async (user, { date, page = 1, limit = 8 }) => {
+  limit = Number(limit);
   const filter =
     "FROM readings WHERE user_id=$1 AND ($2::date IS NULL OR reading_date=$2)";
   const { total } = await one("SELECT count(*)::int AS total " + filter, [

@@ -4,12 +4,15 @@ function fail(status, message) {
 function handle(error, req, res, next) {
   if (error.public)
     return res.status(error.status).json({ message: error.message });
+  if (error.constraint === "unique_daily_slot")
+    return res
+      .status(409)
+      .json({
+        message: "You already have a reading for this time slot on this date.",
+      });
   if (error.code === "23505")
     return res.status(409).json({
-      message:
-        error.constraint === "unique_daily_slot"
-          ? "That slot already has a reading."
-          : "Email already registered.",
+      message: "Email already registered.",
     });
   if (error.status === 400)
     return res.status(400).json({ message: "Invalid request body." });

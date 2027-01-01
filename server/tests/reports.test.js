@@ -50,19 +50,3 @@ test("calendar ranges, rounded stats, isolation and empty values", async () => {
     rows: [],
   });
 });
-test("custom reports include both endpoints and reject reversed or oversized intervals", async () => {
-  const user = await signup();
-  for (const date of ["2024-01-31", "2024-02-01", "2024-02-02"])
-    await api
-      .post("/api/readings")
-      .set(user)
-      .send({ date, slot: "AFTER_LUNCH", value: 120 })
-      .expect(201);
-  const range = (start, date) =>
-    api.get("/api/reports/range").query({ start, date }).set(user);
-  const { body } = await range("2024-01-31", "2024-02-01").expect(200);
-  expect(body.count).toBe(2);
-  await range("2024-02-02", "2024-02-01").expect(422);
-  await range("2024-01-01", "2025-01-01").expect(422);
-  await range("2024-01-01", "2024-12-31").expect(200);
-});

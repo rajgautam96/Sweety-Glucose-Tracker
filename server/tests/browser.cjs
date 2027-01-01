@@ -34,19 +34,8 @@ const server = app.listen(0, "127.0.0.1", async () => {
     await click("Save changes");
     await p.getByRole("cell", { name: "123" }).waitFor();
     await link("Reports");
-    await Promise.all([
-      p.waitForResponse((r) => r.url().includes("/reports/range") && r.ok()),
-      p.getByLabel("Report period").selectOption("range"),
-    ]);
-    const download = p.waitForEvent("download");
-    await click("Download CSV");
-    const file = await download;
-    if (
-      !require("fs")
-        .readFileSync(await file.path(), "utf8")
-        .includes(",123")
-    )
-      throw Error("CSV");
+    await p.getByLabel("Report period").selectOption("daily");
+    await p.getByRole("cell", { name: "123" }).waitFor();
     if (await p.evaluate(() => document.body.scrollWidth > 390))
       throw Error("mobile overflow");
     await click("Log out");
