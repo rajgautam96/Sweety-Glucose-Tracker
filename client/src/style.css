@@ -1,0 +1,193 @@
+@import "tailwindcss";
+body {
+  font: 16px/1.5 system-ui;
+  background: #f4f8f8;
+  color: #18343d;
+}
+aside,
+.card {
+  background: white;
+  padding: 24px;
+  border: 1px solid #dfeaea;
+}
+.card {
+  border-radius: 18px;
+  box-shadow: 0 4px 18px #15353a05;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+.logo,
+nav a,
+.profile,
+header,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo {
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+.logo svg,
+.profile b {
+  background: #097568;
+  color: white;
+  padding: 7px;
+  width: 38px;
+  height: 38px;
+  text-align: center;
+  border-radius: 12px;
+}
+nav a {
+  padding: 14px;
+  margin: 6px 0;
+  color: #50676b;
+}
+nav .active,
+button:hover {
+  background: #dcf4ed;
+  color: #086357;
+  border-radius: 10px;
+}
+.profile {
+  margin-top: auto;
+}
+.profile button {
+  margin-left: auto;
+}
+.workspace {
+  margin-left: 260px;
+  padding: 5vw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+header,
+footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+h1 {
+  font-weight: 700;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -1px;
+}
+p,
+th {
+  color: #50676b;
+}
+button,
+a {
+  cursor: pointer;
+  font-weight: 600;
+  color: #097568;
+}
+button {
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.primary,
+.primary:hover {
+  background: #097568;
+  color: white;
+  padding: 12px 20px;
+}
+.primary:hover {
+  background: #09594f;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+input,
+select {
+  display: block;
+  padding: 10px;
+  border: 1px solid #bdcece;
+  border-radius: 9px;
+  background: white;
+  max-width: 100%;
+}
+label input,
+label select {
+  width: 100%;
+  margin-top: 6px;
+}
+table {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+}
+td,
+th {
+  padding: 14px 10px;
+  border-bottom: 1px solid #e6eeee;
+}
+.danger,
+[role="alert"] {
+  color: #ae3249;
+}
+.auth {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  background: radial-gradient(at top left, #cdeee5, transparent 65%);
+  padding: 16px;
+}
+.auth form {
+  width: min(440px, 100%);
+  padding: 32px;
+}
+.eye {
+  position: absolute;
+  bottom: 1px;
+  right: 2px;
+}
+.auth input[name="password"] {
+  padding-right: 54px;
+}
+@media (max-width: 850px) {
+  aside {
+    position: static;
+    width: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 12px;
+  }
+  nav {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+  }
+  nav a {
+    font-size: 13px;
+    padding: 8px;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .profile {
+    grid-area: 1/2;
+  }
+  .profile span {
+    max-width: 20vw;
+  }
+  .profile b {
+    display: none;
+  }
+  .workspace {
+    margin: 0;
+    padding: 16px;
+    gap: 16px;
+  }
+  .card {
+    padding: 14px;
+  }
+}
