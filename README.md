@@ -1,65 +1,78 @@
-# Sweety
+# Sweety – Blood Glucose Tracker
 
-A personal glucose log built with React, Express and PostgreSQL. Each account can record one whole-number reading per time slot per date in mg/dL. The four slots are morning fasting, after breakfast, after lunch and after dinner. The app uses UTC for the current date. Signing out or refreshing clears the in-memory session.
+Sweety is a React app with a Node.js and Express API backed by PostgreSQL. Register or sign in to manage your own readings. The API uses bcrypt for passwords and a signed JWT for authenticated requests.
 
-## Run the full stack with Docker Compose
+## Run with Docker Compose
 
-Start Docker Desktop with Linux containers. From the repository root, create local secrets once if the root .env does not exist. Keep that file for subsequent starts. The database initializes its password on first startup.
+Install Docker Desktop with Linux containers or Docker Engine with Compose. Run these commands from the repository root. On first use, copy .env.example to .env and replace both placeholders with different random values. Use at least 32 characters for JWT_SECRET. If Node is installed, run the following command once for each secret.
 
-```powershell
-node -e "const key=()=>require('crypto').randomBytes(48).toString('hex');require('fs').writeFileSync('.env','DB_PASSWORD='+key()+'\nJWT_SECRET='+key()+'\n',{flag:'wx'})"
-docker compose up -d --build --wait
-docker compose ps
-```
-
-Open http://127.0.0.1:5000/register on first use. Set APP_PORT in the root .env to change the host port. Compose uses a private PostgreSQL service with its own persistent volume and initializes database/schema.sql on first use. Existing accounts from a host PostgreSQL installation stay in that installation. The server/.env file is only used when running Node directly.
-
-Use `docker compose stop` to pause and `docker compose up -d --wait` to resume. Removing the volume deletes all Docker database records. Back up the database and secrets before changing machines.
-
-## Run locally
-
-Use Node.js 24, npm and PostgreSQL. Run these commands from the repository root. Skip database creation if the database exists.
-
-```powershell
-npm ci --prefix server
-npm ci --prefix client
-createdb -U postgres sweety
-psql -U postgres -d sweety -v ON_ERROR_STOP=1 -f database/schema.sql
-if (!(Test-Path server/.env)) { Copy-Item server/.env.example server/.env }
+```sh
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Set the database credentials in server/.env and use the generated value for JWT_SECRET. Keep this file private. Leave VITE_API_URL unset for a single-server build.
-
-```powershell
-npm --prefix client run build
-npm --prefix server start
+```sh
+docker compose up -d --build --wait
+docker compose exec -T app npm run seed
 ```
 
-Open http://localhost:5000/register or sign in at http://localhost:5000/login. For development, run npm --prefix server run dev and npm --prefix client run dev in separate terminals and open http://localhost:5173.
+Open [Sweety](http://127.0.0.1:5000). Compose initializes database/schema.sql in a separate PostgreSQL volume on first startup. Keep the root .env file between runs. Use `docker compose stop` to pause. Stop Compose before starting a local API on the same port.
 
-## Reports
+## Install and run without Docker
 
-Select a reference date for daily, month-to-date or previous calendar month reports. Custom ranges include both endpoints and allow up to 366 days. The overall average weights each reading equally. Daily averages omit dates without entries. Download CSV exports the individual readings in the selected interval. Print report opens the browser print dialog, including Save as PDF where available. Exported files contain personal data.
+Use Node.js 24, npm and PostgreSQL 17 or later. From the repository root, install dependencies and create the databases with a local PostgreSQL role that can create databases.
 
-## Verification
-
-Create a separate sweety_test database using the configured PostgreSQL role. The server tests initialize its tables and add synthetic accounts. Run the smoke test after the client build and server tests. It requires Google Chrome.
-
-```powershell
+```sh
+npm ci --prefix server
+npm ci --prefix client
+createdb -U postgres sweety
 createdb -U postgres sweety_test
+psql -U postgres -d sweety -v ON_ERROR_STOP=1 -f database/schema.sql
+```
+
+Copy server/.env.example to server/.env. Set the database credentials, the matching database names and a random JWT_SECRET as described above. The defaults assume a local PostgreSQL server on port 5432. The API reads server/.env when started via npm. The optional client/.env.example shows how to override the development API address.
+
+Run the API and the React development server in separate terminals.
+
+```sh
+npm --prefix server run seed
+npm --prefix server run dev
+```
+
+```sh
+npm --prefix client run dev
+```
+
+Open [the development client](http://localhost:5173). For a single server, leave VITE_API_URL unset, run `npm --prefix client run build` and then `npm --prefix server start`. Open http://localhost:5000.
+
+## Try the demo
+
+Sign in with **demo@sweety.example** and **SweetyDemo42!** after seeding. Use this account only for synthetic data. The seed fills missing slots from the first day of the previous month through today. Running it again preserves existing readings. Register a separate account to try adding readings to an empty day.
+
+- **Dashboard** shows the selected day's readings and statistics.
+- **Glucose readings** supports adding, editing, deleting and filtering by date. The paginated endpoint accepts `GET /api/readings?page=1&limit=20`. The default page size is 8 and the maximum is 100.
+- **Reports** shows daily, month-to-date and previous calendar month results. For 15 October, these cover 15 October, 1–15 October and 1–30 September respectively. Each report shows the count, highest, lowest and average to one decimal place. Monthly charts show each time slot separately.
+
+## Tests
+
+Use the local setup above with a separate sweety_test database. The backend suite initializes its schema and creates synthetic test users. The final browser check requires Google Chrome and the built client.
+
+```sh
 npm --prefix server test -- --runInBand
 npm --prefix client test
+npm --prefix client run build
 npm --prefix server run smoke
 ```
 
-## Deployment
+Jest and Supertest cover authentication, ownership, validation, concurrent duplicates, pagination and calendar boundaries. React Testing Library covers the reading form and navigation. The Chrome check exercises registration, sign-in, reading changes and reports at a mobile viewport.
 
-The Dockerfile builds the frontend and serves it alongside the API. Provision PostgreSQL separately, apply database/schema.sql, and supply runtime settings from server/.env.example through your host. Set DB_HOST to a database address reachable from the container, CLIENT_URL to the HTTPS origin and PORT to 5000. Use a fresh JWT_SECRET. Keep database access private and terminate HTTPS at the hosting proxy.
+## Screenshots
 
-```powershell
-docker build -t sweety .
-docker run --rm --env-file server/.env -p 127.0.0.1:5000:5000 sweety
-```
+[Daily dashboard](screenshots/daily.png) · [Reading validation](screenshots/validation.png) · [Reading history](screenshots/readings.png) · [Monthly report](screenshots/monthly.png)
 
-GET /api/health checks the HTTP process. Verify database connectivity separately by signing in. The application is a recording tool and does not provide medical advice.
+![Monthly report showing four time slots with synthetic data](screenshots/monthly.png)
+
+## Notes
+
+- The app uses UTC to determine today. Reading dates are stored as PostgreSQL dates. Each user can record one whole number from 40 through 600 mg/dL per slot per day. Four allowed slots and a unique database constraint enforce the daily limit even during concurrent requests.
+- Averages weight every recorded value equally. Missing readings are excluded. Refreshing the page clears the in-memory session.
+- With more time, I would support patient-specific time zones and expand keyboard navigation and accessibility testing.
